@@ -5,7 +5,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o quran-project.zip
+      - run: |
+          ls -la
+          test "$(ls *.zip | wc -l)" -eq 1 || { echo "Need exactly one zip on the main page"; exit 1; }
+          unzip -o *.zip
       - run: python3 fetch_quran.py
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
