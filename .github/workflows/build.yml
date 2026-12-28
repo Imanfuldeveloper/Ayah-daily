@@ -5,10 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - run: |
           ls -la
-          test "$(ls *.zip | wc -l)" -eq 1 || { echo "Need exactly one zip on the main page"; exit 1; }
-          unzip -o *.zip
+          zip=$(for f in *.zip; do [ -f "$f" ] && echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -rn | head -n 1 | cut -d' ' -f2-)
+          if [ -z "$zip" ]; then echo "::error::No zip on the main page"; exit 1; fi
+          echo "Using $zip"
+          unzip -o "$zip"
       - run: python3 fetch_quran.py
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
